@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: História da Psicologia - Capítulo 3</title>
+    <style>
+        :root {
+            --bg-page: #faf7f8; /* Fundo limpo e pastel suave */
+            --primary-pastel: #d2e4d8; /* Verde sálvia pastel macio */
+            --secondary-pastel: #fdd7e4; /* Rosa bebê pastel sofisticado */
+            --accent-pastel: #cbe3f0; /* Azul pastel sereno */
+            --text-dark: #3a3d3c;
+            --text-muted: #666e6a;
+            --white: #ffffff;
+            --border-light: #ece7e9;
+            --correct-light: #daf2e6;
+            --correct-border: #99d1b3;
+            --correct-text: #1b4d31;
+            --incorrect-light: #fcdfe2;
+            --incorrect-border: #f3afb6;
+            --incorrect-text: #731c24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-wrapper {
+            background-color: var(--white);
+            width: 100%;
+            max-width: 780px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--secondary-pastel), var(--primary-pastel), var(--accent-pastel));
+            padding: 40px 25px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .quiz-header h1 {
+            font-size: 24px;
+            color: #2f3331;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .quiz-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #f1ebeb;
+            height: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #a4c2b0;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 40px 30px;
+        }
+
+        .meta-question {
+            font-size: 12px;
+            font-weight: 700;
+            color: #a6b3ad;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--text-dark);
+            margin-bottom: 28px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-button {
+            background-color: #fafbfc;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 15px;
+            text-align: left;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+        }
+
+        .option-button:hover:not(:disabled) {
+            border-color: #b9cfc2;
+            background-color: #f5faf7;
+            transform: translateY(-1px);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct-light);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: 500;
+        }
+
+        .option-button.incorrect {
+            background-color: var(--incorrect-light);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+        }
+
+        .option-button:disabled {
+            cursor: default;
+        }
+
+        .quiz-footer {
+            padding: 0 30px 40px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .nav-button {
+            background-color: #799f88;
+            color: var(--white);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(121, 159, 136, 0.2);
+        }
+
+        .nav-button:hover {
+            background-color: #658773;
+            transform: translateY(-1px);
+        }
+
+        /* Tela de Resultados */
+        .result-panel {
+            display: none;
+            text-align: center;
+            padding: 55px 30px;
+        }
+
+        .result-badge {
+            font-size: 56px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2f3331;
+        }
+
+        .result-percentage {
+            font-size: 46px;
+            font-weight: 700;
+            color: #799f88;
+            margin-bottom: 25px;
+        }
+
+        .result-desc {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+        }
+
+        .restart-button {
+            background-color: var(--primary-pastel);
+            color: #2d4236;
+            border: none;
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .restart-button:hover {
+            background-color: #bcd2c4;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-header { padding: 30px 20px; }
+            .quiz-header h1 { font-size: 20px; }
+            .quiz-body { padding: 30px 20px; }
+            .question-text { font-size: 16px; margin-bottom: 22px; }
+            .option-button { padding: 14px 16px; font-size: 14px; }
+            .quiz-footer { padding: 0 20px 30px; }
+            .nav-button { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+    <!-- Topo Informativo -->
+    <div class="quiz-header" id="quiz-header">
+        <h1>Influências Fisiológicas na Psicologia</h1>
+        <p>Capítulo 3 • Nível Fácil</p>
+    </div>
+    
+    <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Bloco de Perguntas Ativas -->
+    <div id="quiz-content-block">
+        <div class="quiz-body">
+            <span class="meta-question" id="question-counter">Questão 1 de 20</span>
+            <h2 class="question-text" id="question-display">Enunciado da questão...</h2>
+            
+            <div class="options-list" id="options-display">
+                <!-- Botões de alternativas injetados por JS -->
+            </div>
+        </div>
+
+        <div class="quiz-footer">
+            <button class="nav-button" id="next-trigger">Próxima Questão</button>
+        </div>
+    </div>
+
+    <!-- Painel de Conclusão -->
+    <div class="result-panel" id="result-panel">
+        <div class="result-badge" id="result-badge">🌱</div>
+        <h2 class="result-title" id="result-title">Quiz Finalizado!</h2>
+        <div class="result-percentage" id="result-percentage">0%</div>
+        <p class="result-desc">Você acertou <strong id="absolute-hits">0</strong> de 20 questões sobre o Capítulo 3.</p>
+        <button class="restart-button" onclick="location.reload()">Refazer Quiz</button>
+    </div>
+</div>
+
+<script>
+    // Banco de Dados Qualificado - Capítulo 3 (Fácil, com Conceitos, Autores e Datas)
+    const questions = [
+        {
+            question: "Em 1795, o assistente David Kinnebrook foi demitido do Observatório de Greenwich por registrar o tempo de trânsito estelar de forma diferente do seu chefe. Esse incidente levou ao estudo de qual importante conceito psicológico?",
+            options: [
+                "A teoria dos sonhos inconscientes.",
+                "A 'equação pessoal', que demonstrou que os seres humanos apresentam diferenças individuais involuntárias em suas observações.",
+                "O reflexo condicionado mecânico.",
+                "A invenção da máquina analítica de calcular."
+            ],
+            answer: 1
+        },
+        {
+            question: "Qual astrônomo alemão, no ano de 1820, resolveu investigar o erro de Kinnebrook e confirmou cientificamente a existência de diferenças individuais nos tempos de reação humana?",
+            options: [
+                "Friedrich Wilhelm Bessel.",
+                "René Descartes.",
+                "Auguste Comte.",
+                "John Locke."
+            ],
+            answer: 0
+        },
+        {
+            question: "O fisiologista Johannes Müller publicou entre 1833 e 1840 um manual que marcou a área. Qual é a sua famosa teoria que afirma que a estimulação de um nervo visual sempre produz uma sensação visual, e não auditiva?",
+            options: [
+                "Teoria do Ato Reflexo.",
+                "Doutrina da Tábula Rasa.",
+                "Teoria da Energia Específica dos Nervos.",
+                "Química Mental Progressiva."
+            ],
+            answer: 2
+        },
+        {
+            question: "O médico escocês Marshall Hall, em 1832, realizou estudos clássicos com animais decapitados. O que ele concluiu sobre os movimentos involuntários?",
+            options: [
+                "Que eles dependem exclusivamente do pensamento consciente na mente.",
+                "Que as respostas reflexas são coordenadas de forma automática pela medula espinhal, sem necessidade do cérebro.",
+                "Que os reflexos não possuem nenhuma função biológica real.",
+                "Que os animais não sentem dor ou reflexos corporais."
+            ],
+            answer: 1
+        },
+        {
+            question: "Qual cientista francês (1794-1867) desenvolveu o método da 'extirpação' ou ablação, que consistia em destruir partes do cérebro de pombos para observar quais funções comportamentais eram perdidas?",
+            options: [
+                "Paul Broca.",
+                "Pierre Flourens.",
+                "Ernst Weber.",
+                "Gustav Fechner."
+            ],
+            answer: 1
+        },
+        {
+            question: "No ano de 1861, o cirurgião francês Paul Broca descobriu o centro da fala no cérebro humano (Área de Broca). Qual método ele utilizou para essa grande descoberta?",
+            options: [
+                "O método clínico, realizando o exame post-mortem (após a morte) do cérebro do paciente 'Tan', que tinha dificuldades de fala.",
+                "O método da estimulação elétrica direta com agulhas.",
+                "A aplicação prática da frenologia cranioscópica.",
+                "O uso de raios-X industriais sofisticados."
+            ],
+            answer: 0
+        },
+        {
+            question: "Em 1870, a dupla Gustav Fritsch e Eduard Hitzig utilizou um novo método de investigação cerebral em cães. Que método inovador foi esse?",
+            options: [
+                "Extirpação total do cerebelo.",
+                "O método da estimulação elétrica, aplicando correntes fracas no córtex cerebral para observar movimentos musculares.",
+                "O método introspectivo de questionários.",
+                "A análise das calosidades e protuberâncias do crânio."
+            ],
+            answer: 1
+        },
+        {
+            question: "Franz Josef Gall (1758-1828) propôs a Cranioscopia, mais tarde conhecida como Frenologia. O que essa teoria pseudocientífica defendia?",
+            options: [
+                "Que a velocidade do impulso nervoso era instantânea.",
+                "Que o tamanho e as protuberâncias (lombadas) do crânio de uma pessoa revelavam suas faculdades mentais e traços de personalidade.",
+                "Que a mente humana nasce totalmente em branco.",
+                "Que o sistema nervoso funciona como um relógio de metal."
+            ],
+            answer: 1
+        },
+        {
+            question: "A frenologia ganhou enorme popularidade comercial e social no século XIX. Quem foi o grande responsável por divulgá-la nos Estados Unidos, transformando-a em um negócio lucrativo?",
+            options: [
+                "Johann Spurzheim.",
+                "Hermann von Helmholtz.",
+                "John Stuart Mill.",
+                "Wilhelm Wundt."
+            ],
+            answer: 0
+        },
+        {
+            question: "Qual cientista italiano, por volta de 1789, demonstrou empiricamente que o impulso nervoso tem natureza elétrica ao fazer com que pernas de rãs mortas se contraíssem com eletricidade?",
+            options: [
+                "Luigi Galvani.",
+                "Pierre Flourens.",
+                "Paul Broca.",
+                "Ernst Weber."
+            ],
+            answer: 0
+        },
+        {
+            question: "Por muito tempo acreditou-se que o impulso nervoso era instantâneo. Quem foi o cientista que, em 1850, mediu pela primeira vez a velocidade desse impulso, encontrando cerca de 27 metros por segundo?",
+            options: [
+                "Gustav Fechner.",
+                "Hermann von Helmholtz.",
+                "Franz Josef Gall.",
+                "Johannes Müller."
+            ],
+            answer: 1
+        },
+        {
+            question: "Além da velocidade nervosa, Hermann von Helmholtz contribuiu muito para a psicologia sensorial. Qual teoria sobre a visão de cores ele ajudou a consolidar?",
+            options: [
+                "A teoria tricromática (ou de Young-Helmholtz), que postula a existência de três tipos de receptores de cores na retina (azul, verde e vermelho).",
+                "A teoria do mentalismo espiritual cromático.",
+                "A doutrina da energia nervosa reflexa.",
+                "A lei do limiar absoluto das cores primárias."
+            ],
+            answer: 0
+        },
+        {
+            question: "O fisiologista alemão Ernst Weber (1795-1878) formulou o conceito de 'limiar de dois pontos'. O que esse limiar mede?",
+            options: [
+                "O tempo exato que um músculo leva para relaxar.",
+                "A menor distância em que dois pontos de contato na pele podem ser sentidos de forma separada e distinta pelo sujeito.",
+                "A quantidade de luz necessária para a retina funcionar no escuro.",
+                "O número de ideias simples que a mente consegue associar de uma só vez."
+            ],
+            answer: 1
+        },
+        {
+            question: "Weber também descobriu a 'menor diferença perceptível' (limiar diferencial). Ele demonstrou que a nossa capacidade de perceber a diferença entre dois pesos depende de:",
+            options: [
+                "Uma razão ou proporção constante entre os pesos, e não do valor absoluto do peso em si.",
+                "Fatores puramente místicos ligados à força de vontade.",
+                "A hora do dia em que o experimento é realizado.",
+                "A temperatura ambiente do laboratório de fisiologia."
+            ],
+            answer: 0
+        },
+        {
+            question: "Na manhã de 22 de outubro de 1850, o físico alemão Gustav Theodor Fechner teve um estalo ou 'insight' deitado na cama. O que ele percebeu nesse dia histórico?",
+            options: [
+                "Que a psicologia jamais poderia se tornar uma ciência de laboratório.",
+                "Que a mente e o corpo possuem uma relação puramente quantitativa e matemática, expressa pela conexão entre a intensidade do estímulo físico e a intensidade da sensação psíquica.",
+                "Que as máquinas e os relógios iriam substituir os psicólogos do futuro.",
+                "Que as ideias inatas explicavam todas as reações humanas."
+            ],
+            answer: 1
+        },
+        {
+            question: "Como ficou conhecida a nova área de estudos criada por Fechner para estudar a relação quantitativa entre o mundo físico (estímulo) e o mundo mental (sensação)?",
+            options: [
+                "Frenologia.",
+                "Psicofísica.",
+                "Behaviorismo.",
+                "Mentalismo Racionalista."
+            ],
+            answer: 1
+        },
+        {
+            question: "Em 1860, Fechner publicou o livro que lançou as bases formais dessa nova ciência. Qual é o título dessa obra clássica?",
+            options: [
+                "Ensaio Acerca do Entendimento Humano.",
+                "Elementos de Psicofísica (Elements of Psychophysics).",
+                "Tratado sobre a Natureza Humana.",
+                "História da Psicologia Moderna."
+            ],
+            answer: 1
+        },
+        {
+            question: "Fechner definiu o 'limiar absoluto'. O que significa esse conceito prático na psicofísica?",
+            options: [
+                "A intensidade máxima que um estímulo pode atingir antes de queimar o sistema nervoso.",
+                "O ponto de intensidade mais baixo abaixo do qual nenhum estímulo pode ser detectado pela mente consciente.",
+                "A velocidade constante com que as vibrações nervosas viajam pelo corpo.",
+                "O erro médio cometido por um observador astronômico."
+            ],
+            answer: 1
+        },
+        {
+            question: "Para medir os limiares com rigor, Fechner sistematizou três métodos fundamentais. Qual das alternativas abaixo apresenta esses três métodos clássicos da psicofísica?",
+            options: [
+                "Introspecção, Extirpação e Método Clínico.",
+                "Método do Erro Médio (ou de ajuste), Método dos Estímulos Constantes e Método dos Limites.",
+                "Estimulação Elétrica, Cranioscopia e Ablação Pombina.",
+                "Associação de Ideias, Química Mental e Tábula Rasa."
+            ],
+            answer: 1
+        },
+        {
+            question: "Em resumo, qual foi a importância primordial do Capítulo 3 (Fisiologia) para o nascimento da Psicologia?",
+            options: [
+                "Afastou a psicologia do método científico, tornando-a uma vertente literária.",
+                "Forneceu à psicologia nascente os métodos experimentais e técnicas de laboratório da fisiologia, permitindo que os processos mentais fossem medidos e quantificados de forma científica.",
+                "Provou que a filosofia analítica pura era o único caminho para entender a alma.",
+                "Apoiou a frenologia comercial como o modelo definitivo de mente."
+            ],
+            answer: 1
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const counterEl = document.getElementById('question-counter');
+    const displayEl = document.getElementById('question-display');
+    const optionsEl = document.getElementById('options-display');
+    const nextBtn = document.getElementById('next-trigger');
+    const pBar = document.getElementById('progress-bar');
+    
+    const contentBlock = document.getElementById('quiz-content-block');
+    const resultPanel = document.getElementById('result-panel');
+    const qHeader = document.getElementById('quiz-header');
+    const progressContainer = document.getElementById('progress-container');
+
+    function initQuestion() {
+        nextBtn.style.display = 'none';
+        const q = questions[currentQuestion];
+        
+        // Atualiza a barra de progresso no topo
+        const calculatedProgress = (currentQuestion / questions.length) * 100;
+        pBar.style.width = `${calculatedProgress}%`;
+        
+        counterEl.innerText = `Questão ${currentQuestion + 1} de ${questions.length}`;
+        displayEl.innerText = q.question;
+        
+        optionsEl.innerHTML = '';
+        
+        q.options.forEach((text, idx) => {
+            const btn = document.createElement('button');
+            btn.innerText = text;
+            btn.classList.add('option-button');
+            btn.onclick = () => checkSelectedAnswer(idx, btn);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function checkSelectedAnswer(chosenIdx, clickedBtn) {
+        const q = questions[currentQuestion];
+        const allButtons = optionsEl.children;
+        
+        // Desativa cliques adicionais
+        for(let b of allButtons) {
+            b.disabled = true;
+        }
+
+        if(chosenIdx === q.answer) {
+            clickedBtn.classList.add('correct');
+            score++;
+        } else {
+            clickedBtn.classList.add('incorrect');
+            allButtons[q.answer].classList.add('correct'); // exibe a resposta certa pro aluno aprender
+        }
+
+        nextBtn.style.display = 'block';
+    }
+
+    nextBtn.addEventListener('click', () => {
+        currentQuestion++;
+        if(currentQuestion < questions.length) {
+            initQuestion();
+        } else {
+            displayFinalScore();
+        }
+    });
+
+    function displayFinalScore() {
+        pBar.style.width = '100%';
+        contentBlock.style.display = 'none';
+        qHeader.style.display = 'none';
+        progressContainer.style.display = 'none';
+        resultPanel.style.display = 'block';
+
+        const finalPct = Math.round((score / questions.length) * 100);
+        document.getElementById('absolute-hits').innerText = score;
+        document.getElementById('result-percentage').innerText = `${finalPct}%`;
+
+        const badge = document.getElementById('result-badge');
+        const rTitle = document.getElementById('result-title');
+
+        if(finalPct === 100) {
+            badge.innerText = '🏆';
+            rTitle.innerText = 'Perfeito! Domínio Completo!';
+        } else if(finalPct >= 75) {
+            badge.innerText = '✨';
+            rTitle.innerText = 'Excelente Desempenho!';
+        } else if(finalPct >= 50) {
+            badge.innerText = '📚';
+            rTitle.innerText = 'Bom Progresso!';
+        } else {
+            badge.innerText = '🔍';
+            rTitle.innerText = 'Vale a pena revisar o texto!';
+        }
+    }
+
+    // Inicializa o quiz na primeira execução
+    initQuestion();
+</script>
+
+</body>
+</html>
